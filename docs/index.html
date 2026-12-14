@@ -41,6 +41,7 @@ function validate(text, limit = Infinity) {
   const content = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
   if (!content) return { cues: 0, errors: ['Empty subtitle file'] };
   const blocks = content.split(/\n(?:[ \t]*\n)+/);
+  let lastStart = -Infinity;
   let lastEnd = 0;
   let cues = 0;
   for (const [index, block] of blocks.entries()) {
@@ -57,10 +58,12 @@ function validate(text, limit = Infinity) {
     const start = milliseconds(values);
     const end = milliseconds(values.slice(4));
     if (start >= end) report('End must be after start');
-    if (start < lastEnd) report('Overlap or out-of-order cue');
+    if (start < lastStart) report('Overlap or out-of-order cue');
+    else if (start < lastEnd) report(`Overlaps previous cue by ${lastEnd - start} ms`);
     if (end > limit) report('Ends after video duration');
     if (!lines.join('').trim()) report('Missing subtitle text');
     if (lines.some(line => timing.test(line.trim()))) report('Missing blank line between cues');
+    lastStart = Math.max(lastStart, start);
     lastEnd = Math.max(lastEnd, end);
   }
   return { cues, errors };
@@ -104,7 +107,9 @@ function render(){
     for (const message of errors.slice(0,50)){
       const line = document.createElement('div');
       const parts = message.split(': ');
-      line.textContent = ko ? (parts.length>1 ? parts[0].replace('Block ','구간 ')+' · ' : '')+(messages[parts.at(-1)] || parts.at(-1)) : message;
+      const overlap = parts.at(-1).match(/^Overlaps previous cue by (\d+) ms$/);
+      const translated = overlap ? `이전 자막과 ${overlap[1]}ms 겹칩니다` : messages[parts.at(-1)] || parts.at(-1);
+      line.textContent = ko ? (parts.length>1 ? parts[0].replace('Block ','구간 ')+' · ' : '')+translated : message;
       card.append(line);
     }
     if(errors.length>50) card.append(tr('Showing first 50 issues.','처음 50개만 표시합니다.'));

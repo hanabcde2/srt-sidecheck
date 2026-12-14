@@ -37,7 +37,7 @@ node sidecheck.mjs example/demo.mp4 ko,en --duration 2.5 --json
 For `lesson.v2.mp4` and `en,pt-BR`, place `lesson.v2.en.srt` and `lesson.v2.pt-BR.srt` alongside the video. Match the filename case. Quote paths with spaces.
 
 - Use numeric cue IDs, comma timestamps like `00:01:02,500`, and a blank line between cues. Multiline text, UTF-8 BOM and CRLF are supported.
-- The checker flags empty files, malformed ranges, nonpositive durations, overlapping or unordered cues and missing text. Adjacent cues can share an endpoint.
+- The checker flags empty files, malformed ranges, nonpositive durations, and missing text. Overlaps report their duration in milliseconds; out-of-order starts keep a separate message. Adjacent cues can share an endpoint.
 - Supply `--duration` in seconds to check the end boundary. Without it, no video length check runs.
 - Exit status is 0 for success, 1 for subtitle issues and 2 for invalid arguments.
 - This strict format excludes positioning metadata and intentional overlaps. It does not compare translations or verify audio synchronization.

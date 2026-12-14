@@ -14,6 +14,7 @@ export function validate(text, limit = Infinity) {
   const content = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
   if (!content) return { cues: 0, errors: ['Empty subtitle file'] };
   const blocks = content.split(/\n(?:[ \t]*\n)+/);
+  let lastStart = -Infinity;
   let lastEnd = 0;
   let cues = 0;
   for (const [index, block] of blocks.entries()) {
@@ -30,10 +31,12 @@ export function validate(text, limit = Infinity) {
     const start = milliseconds(values);
     const end = milliseconds(values.slice(4));
     if (start >= end) report('End must be after start');
-    if (start < lastEnd) report('Overlap or out-of-order cue');
+    if (start < lastStart) report('Overlap or out-of-order cue');
+    else if (start < lastEnd) report(`Overlaps previous cue by ${lastEnd - start} ms`);
     if (end > limit) report('Ends after video duration');
     if (!lines.join('').trim()) report('Missing subtitle text');
     if (lines.some(line => timing.test(line.trim()))) report('Missing blank line between cues');
+    lastStart = Math.max(lastStart, start);
     lastEnd = Math.max(lastEnd, end);
   }
   return { cues, errors };

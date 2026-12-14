@@ -17,12 +17,20 @@ for (const [message, source] of [
   ['Invalid timestamp', cue.replace('01,000', '60,000')],
   ['End must', cue.replace('01,000', '00,000')],
   ['Overlap', cue + '\n\n' + cue],
+  ['Overlap or out-of-order cue', '1\n00:00:02,000 --> 00:00:03,000\nHello\n\n2\n00:00:01,000 --> 00:00:01,500\nWorld'],
   ['Missing subtitle', cue.replace('Hello', '')],
   ['Missing blank', cue + '\n' + next],
   ['Ends after', next],
 ]) {
   test(message, () => assert.match(validate(source, 1500).errors.join(), new RegExp(message)));
 }
+
+test('reports the exact duration of a cue overlap', () => {
+  const overlapping = '2\n00:00:01,800 --> 00:00:03,000\nWorld';
+  assert.deepEqual(validate(cue.replace('01,000', '02,000') + '\n\n' + overlapping).errors, [
+    'Block 2: Overlaps previous cue by 200 ms',
+  ]);
+});
 
 function run(...args) {
   return spawnSync(process.execPath, ['sidecheck.mjs', 'example/demo.mp4', ...args],

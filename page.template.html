@@ -70,7 +70,9 @@ function render(){
     for (const message of errors.slice(0,50)){
       const line = document.createElement('div');
       const parts = message.split(': ');
-      line.textContent = ko ? (parts.length>1 ? parts[0].replace('Block ','구간 ')+' · ' : '')+(messages[parts.at(-1)] || parts.at(-1)) : message;
+      const overlap = parts.at(-1).match(/^Overlaps previous cue by (\d+) ms$/);
+      const translated = overlap ? `이전 자막과 ${overlap[1]}ms 겹칩니다` : messages[parts.at(-1)] || parts.at(-1);
+      line.textContent = ko ? (parts.length>1 ? parts[0].replace('Block ','구간 ')+' · ' : '')+translated : message;
       card.append(line);
     }
     if(errors.length>50) card.append(tr('Showing first 50 issues.','처음 50개만 표시합니다.'));
